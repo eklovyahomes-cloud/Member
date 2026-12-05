@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Eklavya Homes - Maintenance Manager</title>
 
   <!-- PWA & Home Screen App Icon -->
@@ -11,208 +11,353 @@
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/appicon.png">
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/appicon.png">
 
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Supabase PostgreSQL Client SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    /* Splash Screen Styling */
+    :root {
+      --navy: #0a2540;
+      --navy-2: #0d3b66;
+      --gold: #f5c542;
+      --gold-soft: #fff4cf;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #1b2a3a;
+      --muted: #6b7a8c;
+      --green: #16a34a;
+      --red: #dc2626;
+      --radius: 18px;
+      --shadow: 0 6px 20px rgba(10, 37, 64, 0.08);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+      min-height: 100vh;
+    }
+    .hindi { font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif; }
+
+    /* ========== SPLASH ========== */
     #splashScreen {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: linear-gradient(135deg, #07192f 0%, #0d3b66 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 30% 20%, #134b80 0%, #07192f 70%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
       z-index: 10001;
       transition: opacity 0.6s ease-out, visibility 0.6s ease-out;
     }
-    #splashScreen.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
+    #splashScreen.hidden { opacity: 0; visibility: hidden; }
     .splash-logo {
-      width: 180px;
-      height: 180px;
-      object-fit: cover;
-      border-radius: 32px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      border: 3px solid #f5c542;
+      width: 160px; height: 160px; object-fit: cover;
+      border-radius: 36px;
+      box-shadow: 0 0 0 6px rgba(245,197,66,0.15), 0 18px 40px rgba(0,0,0,0.55);
+      border: 3px solid var(--gold);
       animation: pulseZoom 1.5s infinite alternate ease-in-out;
     }
-    @keyframes pulseZoom {
-      from { transform: scale(0.96); }
-      to { transform: scale(1.03); }
-    }
+    @keyframes pulseZoom { from { transform: scale(0.96); } to { transform: scale(1.04); } }
+    .splash-bar { width: 140px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.15); overflow: hidden; }
+    .splash-bar span { display: block; height: 100%; width: 40%; background: var(--gold); border-radius: 4px; animation: slideBar 1.1s infinite ease-in-out; }
+    @keyframes slideBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 
-    /* Full Screen Loader Overlay */
+    /* ========== SPINNER ========== */
     #spinnerOverlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-      color: #fff;
+      position: fixed; inset: 0;
+      background: rgba(7, 25, 47, 0.7);
+      backdrop-filter: blur(4px);
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      z-index: 9999; color: #fff; text-align: center; padding: 20px;
     }
 
-    /* Toast Notification Top Right */
+    /* ========== TOAST ========== */
     #successToast {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 10000;
-      display: none;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 10000; display: none;
+      border-radius: 50px; border: none;
+      background: #0f5132; color: #fff;
+      padding: 12px 48px 12px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      max-width: 92vw; font-size: 14px;
+      animation: dropIn 0.35s ease-out;
     }
+    #successToast .btn-close { filter: invert(1); top: 50%; transform: translateY(-50%); padding: 10px; }
+    @keyframes dropIn { from { opacity: 0; top: -30px; } to { opacity: 1; top: 16px; } }
 
+    /* ========== APP BAR ========== */
+    .app-bar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: 18px 0 70px;
+      border-radius: 0 0 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-bar::after {
+      content: ""; position: absolute; right: -60px; top: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(245,197,66,0.12);
+    }
     .app-brand-icon {
-      width: 46px;
-      height: 46px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1.5px solid #f5c542;
+      width: 48px; height: 48px; object-fit: cover;
+      border-radius: 14px; border: 2px solid var(--gold);
+    }
+    .app-title { font-weight: 700; font-size: 1.25rem; margin: 0; letter-spacing: 0.2px; }
+    .app-sub { font-size: 12px; color: rgba(255,255,255,0.65); }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 5px; box-shadow: 0 0 0 3px rgba(34,197,94,0.25); }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; transition: background 0.2s;
+      position: relative; z-index: 1;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+    #btnInstall { background: var(--gold); color: var(--navy); border: none; border-radius: 12px; font-weight: 600; font-size: 13px; height: 40px; position: relative; z-index: 1; }
+
+    .main-wrap { max-width: 1100px; margin: -52px auto 0; padding: 0 14px; position: relative; z-index: 2; }
+
+    /* ========== CARDS ========== */
+    .ui-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border: none;
+    }
+    .section-title { font-weight: 600; font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .section-title .ico {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+      background: var(--gold-soft);
     }
 
-    .clickable-card {
-      cursor: pointer;
-      transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    /* Balance hero */
+    .balance-card {
+      background: linear-gradient(135deg, #0f2f52 0%, #1a5a96 100%);
+      color: #fff; border-radius: 22px; padding: 22px;
+      box-shadow: 0 14px 34px rgba(13, 59, 102, 0.35);
+      position: relative; overflow: hidden;
     }
-    .clickable-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 16px rgba(0,0,0,0.2) !important;
+    .balance-card::before {
+      content: ""; position: absolute; left: -40px; bottom: -70px;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
     }
+    .balance-label { font-size: 13px; color: rgba(255,255,255,0.7); }
+    .balance-value { font-size: 2.3rem; font-weight: 700; color: var(--gold); line-height: 1.1; }
+    .mini-pill {
+      flex: 1; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px; padding: 10px 12px;
+      cursor: pointer; transition: background 0.2s, transform 0.15s;
+      position: relative; z-index: 1;
+    }
+    .mini-pill:hover { background: rgba(255,255,255,0.18); transform: translateY(-2px); }
+    .mini-pill small { color: rgba(255,255,255,0.7); font-size: 11px; display: block; }
+    .mini-pill .val { font-weight: 600; font-size: 1.1rem; }
 
-    /* Committee Member Avatar Style */
-    .committee-avatar {
-      width: 65px;
-      height: 65px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 2px solid #0d6efd;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    /* Stat tiles */
+    .stat-tile {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 14px; height: 100%;
+      display: flex; flex-direction: column; gap: 4px;
+      border-left: 4px solid transparent;
     }
+    .stat-tile .lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .stat-tile .num { font-size: 1.7rem; font-weight: 700; line-height: 1; }
+    .stat-tile .hint { font-size: 10.5px; color: var(--muted); }
+    .tile-dark { border-left-color: var(--navy); }
+    .tile-green { border-left-color: var(--green); }
+    .tile-green .num { color: var(--green); }
+    .tile-red { border-left-color: var(--red); }
+    .tile-red .num { color: var(--red); }
 
-    /* Auto Horizontal Slider Styling */
+    .clickable-card { cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .clickable-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(10,37,64,0.14); }
+
+    .progress-wrap { height: 10px; border-radius: 10px; background: #fde2e2; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #16a34a); border-radius: 10px; transition: width 0.6s ease; }
+
+    /* Filter */
+    .filter-card label { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+    .form-control, .form-select {
+      border-radius: 12px; border: 1.5px solid #e1e7ef; background-color: #f8fafc;
+      padding-top: 9px; padding-bottom: 9px; font-size: 14px;
+    }
+    .form-control:focus, .form-select:focus { border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(13,59,102,0.12); background-color: #fff; }
+    .form-control-sm, .form-select-sm { padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+
+    /* Committee */
     .auto-slider-container {
-      display: flex;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      gap: 12px;
-      padding-bottom: 5px;
-      scrollbar-width: none;
+      display: flex; overflow-x: auto; scroll-behavior: smooth;
+      gap: 12px; padding: 4px 2px 6px; scrollbar-width: none;
     }
-    .auto-slider-container::-webkit-scrollbar {
-      display: none;
+    .auto-slider-container::-webkit-scrollbar { display: none; }
+    .slider-item { min-width: 132px; flex: 0 0 auto; }
+    .committee-card {
+      background: linear-gradient(180deg, #f7f9fc 0%, #ffffff 100%);
+      border: 1px solid #e8edf4; border-radius: 16px;
+      padding: 14px 8px; text-align: center; height: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
-    .slider-item {
-      min-width: 130px;
-      flex: 0 0 auto;
+    .committee-avatar {
+      width: 68px; height: 68px; object-fit: cover; border-radius: 50%;
+      border: 3px solid #fff; box-shadow: 0 0 0 2px var(--gold), 0 6px 14px rgba(0,0,0,0.12);
+    }
+    .committee-name { font-size: 12px; font-weight: 700; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .role-badge { font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+
+    /* Segmented control */
+    .segmented {
+      display: flex; background: #e6ebf2; border-radius: 14px; padding: 4px; gap: 4px;
+    }
+    .segmented button {
+      flex: 1; border: none; background: transparent; border-radius: 11px;
+      padding: 9px 6px; font-size: 13px; font-weight: 600; color: var(--muted);
+      transition: all 0.2s;
+    }
+    .segmented button.active { background: #fff; color: var(--navy); box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+
+    /* Form panels */
+    .form-panel { display: none; animation: fadeUp 0.3s ease; }
+    .form-panel.active { display: block; }
+    .form-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .form-head .big-ico { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .btn-app { border-radius: 12px; padding: 11px; font-weight: 600; border: none; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-2); color: #fff; }
+
+    /* Tables */
+    .table-modern { margin: 0; font-size: 13.5px; }
+    .table-modern thead th {
+      background: #f3f6fa; color: var(--muted); font-weight: 600; font-size: 11.5px;
+      text-transform: uppercase; letter-spacing: 0.4px; border: none; position: sticky; top: 0; z-index: 1;
+    }
+    .table-modern td { vertical-align: middle; border-color: #eef2f6; }
+    .table-modern tbody tr:hover { background: #f8fbff; }
+    .table-scroll { max-height: 60vh; overflow-y: auto; border-radius: 12px; border: 1px solid #eef2f6; }
+    .act-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #e1e7ef; background: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .act-btn:hover { background: #f1f5f9; }
+    .id-chip { display: inline-block; background: #eef3fb; color: var(--navy-2); font-weight: 700; padding: 2px 8px; border-radius: 8px; font-size: 12px; }
+    .total-chip { padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; }
+
+    /* Tabs (pages) */
+    .tab-page { display: none; animation: fadeUp 0.35s ease; }
+    .tab-page.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: 12px; width: calc(100% - 24px); max-width: 520px;
+      background: rgba(10, 37, 64, 0.96); backdrop-filter: blur(10px);
+      border-radius: 22px; padding: 8px;
+      display: flex; justify-content: space-around;
+      box-shadow: 0 12px 30px rgba(10,37,64,0.35);
+      z-index: 1000;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-item-btn {
+      flex: 1; border: none; background: transparent; color: rgba(255,255,255,0.6);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 500; padding: 6px 0; border-radius: 14px;
+      transition: all 0.2s;
+    }
+    .nav-item-btn .ni { font-size: 20px; line-height: 1; }
+    .nav-item-btn.active { background: var(--gold); color: var(--navy); font-weight: 700; }
+
+    /* Modals */
+    .modal-content { border-radius: 20px; border: none; overflow: hidden; }
+    .modal-header { border: none; }
+    .modal-footer { border-top: 1px solid #eef2f6; }
+
+    @media (min-width: 768px) {
+      .balance-value { font-size: 2.8rem; }
     }
 
     @media print {
-      .no-print { display: none !important; }
-      .card { border: none !important; }
+      .no-print, .bottom-nav { display: none !important; }
+      .tab-page { display: block !important; }
+      .form-panel { display: none !important; }
+      .app-bar { background: #fff !important; color: #000 !important; padding: 10px 0 !important; }
+      .main-wrap { margin-top: 0 !important; }
+      .ui-card, .stat-tile { box-shadow: none !important; border: 1px solid #ddd !important; }
+      .balance-card { background: #fff !important; color: #000 !important; box-shadow: none !important; border: 1px solid #ddd; }
+      .balance-value { color: #000 !important; }
+      .table-scroll { max-height: none !important; overflow: visible !important; }
+      body { padding-bottom: 0; background: #fff; }
     }
   </style>
 </head>
-<body class="bg-light p-3">
+<body>
 
 <!-- SPLASH SCREEN -->
 <div id="splashScreen">
-  <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/appicon.png" alt="Eklavya Homes Logo" class="splash-logo mb-3">
-  <h4 class="text-warning fw-bold mt-2 mb-1">Eklavya Homes</h4>
-  <p class="text-white-50 small mb-3">Together for a Better Community</p>
-  <div class="spinner-border text-warning spinner-border-sm" role="status"></div>
+  <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/appicon.png" alt="Eklavya Homes Logo" class="splash-logo mb-4">
+  <h3 class="fw-bold mb-1" style="color: var(--gold);">Eklavya Homes</h3>
+  <p class="text-white-50 small mb-4">Together for a Better Community</p>
+  <div class="splash-bar"><span></span></div>
 </div>
 
 <!-- Full Screen Wait Spinner -->
 <div id="spinnerOverlay">
-  <div class="spinner-border text-light mb-3" style="width: 3.5rem; height: 3.5rem;" role="status">
+  <div class="spinner-border mb-3" style="width: 3.2rem; height: 3.2rem; color: var(--gold);" role="status">
     <span class="visually-hidden">Loading...</span>
   </div>
-  <h5 id="spinnerText" class="fw-bold">Kripya intezar karein, data process ho raha hai...</h5>
+  <h6 id="spinnerText" class="fw-semibold">Kripya intezar karein, data process ho raha hai...</h6>
 </div>
 
-<!-- Success Alert Box -->
-<div id="successToast" class="alert alert-success alert-dismissible shadow-lg fade show" role="alert">
+<!-- Success Toast -->
+<div id="successToast" class="alert alert-dismissible fade show" role="alert">
   <span id="toastMessage">✅ <strong>Success!</strong> Data successfully save ho gaya!</span>
   <button type="button" class="btn-close" onclick="document.getElementById('successToast').style.display='none'"></button>
 </div>
 
-<div class="container">
-  <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2 flex-wrap gap-2">
-    <div class="d-flex align-items-center gap-2">
-      <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/appicon.png" alt="Colony Logo" class="app-brand-icon shadow-sm">
-      <div>
-        <h3 class="mb-0 fw-bold">Eklavya Homes</h3>
-        <small class="text-primary fw-semibold">⚡ PostgreSQL Connected</small>
+<!-- ================= APP BAR ================= -->
+<header class="app-bar">
+  <div style="max-width: 1100px; margin: 0 auto; padding: 0 16px;">
+    <div class="d-flex justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2" style="position: relative; z-index: 1;">
+        <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/appicon.png" alt="Colony Logo" class="app-brand-icon">
+        <div>
+          <h1 class="app-title">Eklavya Homes</h1>
+          <div class="app-sub"><span class="live-dot"></span>PostgreSQL Connected</div>
+        </div>
+      </div>
+      <div class="no-print d-flex align-items-center gap-2">
+        <button id="btnInstall" class="btn px-3" style="display: none;">📲 Install</button>
+        <button class="icon-btn" title="Refresh" onclick="fetchData(true)">🔄</button>
+        <button class="icon-btn" title="Print" onclick="window.print()">🖨️</button>
       </div>
     </div>
-    <div class="no-print d-flex align-items-center gap-2 flex-wrap">
-      <button id="btnInstall" class="btn btn-warning btn-sm shadow-sm" style="display: none;">📲 Install App</button>
-      <button class="btn btn-outline-primary btn-sm" onclick="fetchData(true)">🔄 Refresh</button>
-      <button class="btn btn-outline-dark btn-sm" onclick="window.print()">🖨️ Print</button>
-    </div>
-  </div>
-
-  <!-- Committee Members Section (Auto Horizontal Slider) -->
-  <div class="card p-3 mb-4 shadow-sm bg-white">
-    <h5 class="text-center mb-3 fw-bold text-primary">Eklavya Homes Colony Management Committee</h5>
-    <div class="auto-slider-container" id="committeeSlider">
-      <!-- 1. अध्यक्ष -->
-      <div class="slider-item">
-        <div class="p-2 border rounded bg-light text-center h-100 d-flex flex-column align-items-center justify-content-between">
-          <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/1.png" alt="अध्यक्ष" class="committee-avatar mb-1">
-          <div style="font-size: 11px;" class="fw-bold text-truncate w-100">संदीप कुमार साहू</div>
-          <span class="badge bg-primary" style="font-size: 9px;">अध्यक्ष</span>
-        </div>
-      </div>
-      <!-- 2. उपाध्यक्ष -->
-      <div class="slider-item">
-        <div class="p-2 border rounded bg-light text-center h-100 d-flex flex-column align-items-center justify-content-between">
-          <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/4.png" alt="उपाध्यक्ष" class="committee-avatar mb-1">
-          <div style="font-size: 11px;" class="fw-bold text-truncate w-100">रविशंकर निर्मलकर</div>
-          <span class="badge bg-info text-dark" style="font-size: 9px;">उपाध्यक्ष</span>
-        </div>
-      </div>
-      <!-- 3. कोषाध्यक्ष -->
-      <div class="slider-item">
-        <div class="p-2 border rounded bg-light text-center h-100 d-flex flex-column align-items-center justify-content-between">
-          <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/2.png" alt="कोषाध्यक्ष" class="committee-avatar mb-1">
-          <div style="font-size: 11px;" class="fw-bold text-truncate w-100">पंकज कुमार साहू</div>
-          <span class="badge bg-success" style="font-size: 9px;">कोषाध्यक्ष</span>
-        </div>
-      </div>
-      <!-- 4. सचिव -->
-      <div class="slider-item">
-        <div class="p-2 border rounded bg-light text-center h-100 d-flex flex-column align-items-center justify-content-between">
-          <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/3.png" alt="सचिव" class="committee-avatar mb-1">
-          <div style="font-size: 11px;" class="fw-bold text-truncate w-100">कमलेश कुमार साहू</div>
-          <span class="badge bg-warning text-dark" style="font-size: 9px;">सचिव</span>
-        </div>
-      </div>
+    <div class="mt-3" style="position: relative; z-index: 1;">
+      <div class="fw-semibold" id="greetText" style="font-size: 15px;">Namaste 🙏</div>
+      <div class="app-sub" id="pageSubtitle">Colony ka poora hisaab ek jagah</div>
     </div>
   </div>
+</header>
 
-  <!-- Multi-Filter Bar -->
-  <div class="card p-2 mb-3 bg-white shadow-sm no-print">
-    <div class="row g-2 align-items-center">
-      <div class="col-md-3 col-6">
-        <label class="small fw-bold text-secondary mb-1">📅 Mahina Chunein:</label>
+<main class="main-wrap">
+
+  <!-- ================= GLOBAL FILTER (Home + Records) ================= -->
+  <div class="ui-card filter-card mb-3 no-print" id="filterBar">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-md-3">
+        <label>📅 Mahina</label>
         <input type="month" id="filterMonth" class="form-control form-control-sm" onchange="renderFilteredViews()">
       </div>
-      <div class="col-md-3 col-6">
-        <label class="small fw-bold text-secondary mb-1">🏷️ Category Filter:</label>
+      <div class="col-6 col-md-3">
+        <label>🏷️ Category</label>
         <select id="filterCategory" class="form-select form-select-sm" onchange="renderFilteredViews()">
           <option value="ALL">Sabhi Categories</option>
           <option value="Maintenance">Maintenance</option>
@@ -222,174 +367,279 @@
           <option value="Other">Other</option>
         </select>
       </div>
-      <div class="col-md-4 col-12">
-        <label class="small fw-bold text-secondary mb-1">👤 Member-Wise Filter:</label>
+      <div class="col-8 col-md-4">
+        <label>👤 Member</label>
         <select id="filterMember" class="form-select form-select-sm" onchange="renderFilteredViews()">
           <option value="ALL">Sabhi Members (All)</option>
         </select>
       </div>
-      <div class="col-md-2 col-12 d-flex align-items-end">
-        <button class="btn btn-outline-secondary btn-sm w-100 mt-md-4" onclick="resetFilters()">Reset Filter</button>
+      <div class="col-4 col-md-2">
+        <button class="btn btn-light btn-sm w-100 fw-semibold" style="border-radius: 12px; padding: 7px; border: 1.5px solid #e1e7ef;" onclick="resetFilters()">↺ Reset</button>
       </div>
     </div>
   </div>
 
-  <!-- Dashboard Overview Cards -->
-  <div class="row g-3 mb-4">
-    <div class="col-6 col-md-2">
-      <div class="card bg-dark text-white p-3 text-center shadow-sm h-100">
-        <h6 class="small">Total Members</h6>
-        <h3 id="dashMembers" class="mb-0">0</h3>
-      </div>
-    </div>
-    <!-- Paid Members (Clickable) -->
-    <div class="col-6 col-md-2">
-      <div class="card bg-success text-white p-3 text-center shadow-sm clickable-card h-100" onclick="showMemberModal('paid')">
-        <h6 class="small">Paid Members 👆</h6>
-        <h3 id="dashPaidCount" class="mb-0">0</h3>
-        <small class="text-white-50" style="font-size: 11px;">Tap karke list dekhein</small>
-      </div>
-    </div>
-    <!-- Unpaid Members (Clickable) -->
-    <div class="col-6 col-md-2">
-      <div class="card bg-danger text-white p-3 text-center shadow-sm clickable-card h-100" onclick="showMemberModal('unpaid')">
-        <h6 class="small">Unpaid Members 👆</h6>
-        <h3 id="dashUnpaidCount" class="mb-0">0</h3>
-        <small class="text-white-50" style="font-size: 11px;">Tap karke list dekhein</small>
-      </div>
-    </div>
-    <!-- Selected Collection (Clickable) -->
-    <div class="col-6 col-md-2">
-      <div class="card bg-secondary text-white p-3 text-center shadow-sm clickable-card h-100" onclick="showFinanceModal('collection')">
-        <h6 class="small">Selected Collection 👆</h6>
-        <h4 id="dashIncome" class="mb-0">₹0</h4>
-        <small class="text-white-50" style="font-size: 11px;">Tap karke list dekhein</small>
-      </div>
-    </div>
-    <!-- Total Kharch (Clickable) -->
-    <div class="col-6 col-md-2">
-      <div class="card bg-warning text-dark p-3 text-center shadow-sm clickable-card h-100" onclick="showFinanceModal('expense')">
-        <h6 class="small">Total Kharch 👆</h6>
-        <h4 id="dashExpense" class="mb-0">₹0</h4>
-        <small class="text-dark-50" style="font-size: 11px;">Tap karke list dekhein</small>
-      </div>
-    </div>
-    <div class="col-6 col-md-2">
-      <div class="card bg-primary text-white p-3 text-center shadow-sm h-100">
-        <h6 class="small">Current Balance</h6>
-        <h4 id="dashBalance" class="mb-0">₹0</h4>
-      </div>
-    </div>
-  </div>
+  <!-- ================= PAGE 1: HOME / DASHBOARD ================= -->
+  <section class="tab-page active" id="tab-home">
 
-  <!-- Action Forms -->
-  <div class="row g-3 mb-4 no-print">
-    <!-- Member Form -->
-    <div class="col-md-4">
-      <div class="card p-3 shadow-sm h-100">
-        <h5 class="text-primary">➕ Naya Member Jodein</h5>
-        <form id="memberForm">
-          <input type="text" id="mFlat" class="form-control mb-2" placeholder="ID / Flat No (e.g. K101)" required>
-          <input type="text" id="mName" class="form-control mb-2" placeholder="Member Ka Naam" required>
-          <input type="tel" id="mPhone" class="form-control mb-2" placeholder="Mobile Number" required>
-          <button type="submit" class="btn btn-primary w-100">🔒 Member Save Karein</button>
-        </form>
+    <!-- Balance Hero -->
+    <div class="balance-card mb-3">
+      <div class="d-flex justify-content-between align-items-start" style="position: relative; z-index: 1;">
+        <div>
+          <div class="balance-label">💼 Current Balance</div>
+          <div class="balance-value" id="dashBalance">₹0</div>
+          <div class="balance-label mt-1" id="balanceMonthLabel">Is mahine ka hisaab</div>
+        </div>
+        <span class="badge rounded-pill" style="background: rgba(245,197,66,0.18); color: var(--gold); font-size: 11px;">Live</span>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <div class="mini-pill" onclick="showFinanceModal('collection')">
+          <small>📥 Collection 👆</small>
+          <div class="val" id="dashIncome">₹0</div>
+        </div>
+        <div class="mini-pill" onclick="showFinanceModal('expense')">
+          <small>📤 Kharch 👆</small>
+          <div class="val" id="dashExpense">₹0</div>
+        </div>
       </div>
     </div>
 
-    <!-- Maintenance Collection Form -->
-    <div class="col-md-4">
-      <div class="card p-3 shadow-sm h-100">
-        <h5 class="text-success">💰 Paisa Jama Karein</h5>
+    <!-- Stat Tiles -->
+    <div class="row g-2 mb-3">
+      <div class="col-4">
+        <div class="stat-tile tile-dark">
+          <span class="lbl">👥 Members</span>
+          <span class="num" id="dashMembers">0</span>
+          <span class="hint">Kul ghar</span>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-tile tile-green clickable-card" onclick="showMemberModal('paid')">
+          <span class="lbl">✅ Paid 👆</span>
+          <span class="num" id="dashPaidCount">0</span>
+          <span class="hint">Tap karke list</span>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="stat-tile tile-red clickable-card" onclick="showMemberModal('unpaid')">
+          <span class="lbl">❌ Unpaid 👆</span>
+          <span class="num" id="dashUnpaidCount">0</span>
+          <span class="hint">Tap karke list</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Progress -->
+    <div class="ui-card mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-semibold" style="font-size: 14px;">📊 Payment Progress</span>
+        <span class="fw-bold" style="color: var(--green);" id="dashProgressText">0%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="dashProgress"></div></div>
+      <div class="d-flex justify-content-between mt-2" style="font-size: 11.5px; color: var(--muted);">
+        <span>🟢 Jama kar diya</span>
+        <span>🔴 Baaki hai</span>
+      </div>
+    </div>
+
+    <!-- Committee -->
+    <div class="ui-card mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title"><span class="ico">🏛️</span> Management Committee</h2>
+      </div>
+      <div class="auto-slider-container" id="committeeSlider">
+        <div class="slider-item">
+          <div class="committee-card">
+            <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/1.png" alt="अध्यक्ष" class="committee-avatar">
+            <div class="committee-name hindi">संदीप कुमार साहू</div>
+            <span class="role-badge hindi" style="background: #dbeafe; color: #1d4ed8;">अध्यक्ष</span>
+          </div>
+        </div>
+        <div class="slider-item">
+          <div class="committee-card">
+            <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/4.png" alt="उपाध्यक्ष" class="committee-avatar">
+            <div class="committee-name hindi">रविशंकर निर्मलकर</div>
+            <span class="role-badge hindi" style="background: #cffafe; color: #0e7490;">उपाध्यक्ष</span>
+          </div>
+        </div>
+        <div class="slider-item">
+          <div class="committee-card">
+            <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/2.png" alt="कोषाध्यक्ष" class="committee-avatar">
+            <div class="committee-name hindi">पंकज कुमार साहू</div>
+            <span class="role-badge hindi" style="background: #dcfce7; color: #15803d;">कोषाध्यक्ष</span>
+          </div>
+        </div>
+        <div class="slider-item">
+          <div class="committee-card">
+            <img src="https://raw.githubusercontent.com/eklovyahomes-cloud/Member/main/3.png" alt="सचिव" class="committee-avatar">
+            <div class="committee-name hindi">कमलेश कुमार साहू</div>
+            <span class="role-badge hindi" style="background: #fef3c7; color: #b45309;">सचिव</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 2: ENTRY (FORMS) ================= -->
+  <section class="tab-page no-print" id="tab-entry">
+    <div class="ui-card mb-3">
+      <div class="segmented mb-3">
+        <button class="active" data-entry="income" onclick="showEntry('income')">💰 Paisa</button>
+        <button data-entry="expense" onclick="showEntry('expense')">🧾 Kharch</button>
+        <button data-entry="member" onclick="showEntry('member')">👤 Member</button>
+      </div>
+
+      <!-- Collection Form -->
+      <div class="form-panel active" id="entry-income">
+        <div class="form-head">
+          <div class="big-ico" style="background: #dcfce7;">💰</div>
+          <div>
+            <div class="fw-bold">Paisa Jama Karein</div>
+            <div style="font-size: 12px; color: var(--muted);">Maintenance, bijli bill, donation aadi</div>
+          </div>
+        </div>
         <form id="incomeForm">
+          <label class="small fw-semibold text-secondary mb-1">Member</label>
           <select id="incMember" class="form-select mb-2" required>
             <option value="">Member Chunein</option>
           </select>
-          <select id="incCategory" class="form-select mb-2" required>
-            <option value="Maintenance">Maintenance</option>
-            <option value="Bijli Bill">Bijli Bill</option>
-            <option value="Donation">Donation</option>
-            <option value="Event / Function">Event / Function</option>
-            <option value="Other">Other</option>
-          </select>
-          <input type="month" id="incMonth" class="form-control mb-2" required>
-          <input type="number" id="incAmount" class="form-control mb-2" placeholder="Rakam (₹)" required>
-          <button type="submit" class="btn btn-success w-100">🔒 Entry Save Karein</button>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="small fw-semibold text-secondary mb-1">Category</label>
+              <select id="incCategory" class="form-select mb-2" required>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Bijli Bill">Bijli Bill</option>
+                <option value="Donation">Donation</option>
+                <option value="Event / Function">Event / Function</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="small fw-semibold text-secondary mb-1">Mahina</label>
+              <input type="month" id="incMonth" class="form-control mb-2" required>
+            </div>
+          </div>
+          <label class="small fw-semibold text-secondary mb-1">Rakam (₹)</label>
+          <input type="number" id="incAmount" class="form-control mb-3" placeholder="₹ 0" required>
+          <button type="submit" class="btn btn-success btn-app w-100">🔒 Entry Save Karein</button>
         </form>
       </div>
-    </div>
 
-    <!-- Expense Form -->
-    <div class="col-md-4">
-      <div class="card p-3 shadow-sm h-100">
-        <h5 class="text-danger">🧾 Kharcha Darj Karein</h5>
+      <!-- Expense Form -->
+      <div class="form-panel" id="entry-expense">
+        <div class="form-head">
+          <div class="big-ico" style="background: #fee2e2;">🧾</div>
+          <div>
+            <div class="fw-bold">Kharcha Darj Karein</div>
+            <div style="font-size: 12px; color: var(--muted);">Colony ka har kharch yahan likhein</div>
+          </div>
+        </div>
         <form id="expenseForm">
+          <label class="small fw-semibold text-secondary mb-1">Wajah</label>
           <input type="text" id="expDesc" class="form-control mb-2" placeholder="Kis cheez me kharch hua?" required>
-          <input type="date" id="expDate" class="form-control mb-2" required>
-          <input type="number" id="expAmount" class="form-control mb-2" placeholder="Kharch Rakam (₹)" required>
-          <button type="submit" class="btn btn-danger w-100">🔒 Kharch Save Karein</button>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="small fw-semibold text-secondary mb-1">Tareekh</label>
+              <input type="date" id="expDate" class="form-control mb-3" required>
+            </div>
+            <div class="col-6">
+              <label class="small fw-semibold text-secondary mb-1">Rakam (₹)</label>
+              <input type="number" id="expAmount" class="form-control mb-3" placeholder="₹ 0" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-danger btn-app w-100">🔒 Kharch Save Karein</button>
+        </form>
+      </div>
+
+      <!-- Member Form -->
+      <div class="form-panel" id="entry-member">
+        <div class="form-head">
+          <div class="big-ico" style="background: #dbeafe;">👤</div>
+          <div>
+            <div class="fw-bold">Naya Member Jodein</div>
+            <div style="font-size: 12px; color: var(--muted);">Same ID dalne par purana record update hoga</div>
+          </div>
+        </div>
+        <form id="memberForm">
+          <label class="small fw-semibold text-secondary mb-1">ID / Flat No</label>
+          <input type="text" id="mFlat" class="form-control mb-2" placeholder="e.g. K101" required>
+          <label class="small fw-semibold text-secondary mb-1">Naam</label>
+          <input type="text" id="mName" class="form-control mb-2" placeholder="Member Ka Naam" required>
+          <label class="small fw-semibold text-secondary mb-1">Mobile</label>
+          <input type="tel" id="mPhone" class="form-control mb-3" placeholder="Mobile Number" required>
+          <button type="submit" class="btn btn-navy btn-app w-100">🔒 Member Save Karein</button>
         </form>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Tables Section -->
-  <div class="row g-3">
-    <!-- Member Directory Table -->
-    <div class="col-md-4">
-      <div class="card p-3 shadow-sm">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h5 class="mb-0">👥 Colony Members List</h5>
-          <span class="badge bg-dark" id="badgeMemberCount">0 Members</span>
-        </div>
-        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-          <table class="table table-sm table-hover">
-            <thead class="table-light">
-              <tr><th>ID</th><th>Naam</th><th>Phone</th><th class="no-print text-center">Action</th></tr>
-            </thead>
-            <tbody id="memberTable"></tbody>
-          </table>
-        </div>
+  <!-- ================= PAGE 3: RECORDS ================= -->
+  <section class="tab-page" id="tab-records">
+    <div class="segmented mb-3 no-print">
+      <button class="active" data-rec="income" onclick="showRecord('income')">📥 Aamadni</button>
+      <button data-rec="expense" onclick="showRecord('expense')">📤 Kharch</button>
+    </div>
+
+    <div class="ui-card mb-3 record-panel" id="rec-income">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title"><span class="ico" style="background:#dcfce7;">📥</span> Aamadni Record</h2>
+        <span class="total-chip" style="background:#dcfce7; color: var(--green);" id="badgeFilteredIncome">₹0</span>
+      </div>
+      <div class="table-responsive table-scroll">
+        <table class="table table-modern">
+          <thead>
+            <tr><th>ID</th><th>Category</th><th>Mahina</th><th>Rakam</th><th class="no-print text-center">Action</th></tr>
+          </thead>
+          <tbody id="incomeTable"></tbody>
+        </table>
       </div>
     </div>
 
-    <!-- Collection History (Filtered) with Edit Action -->
-    <div class="col-md-4">
-      <div class="card p-3 shadow-sm">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h5 class="mb-0">📥 Aamadni Record</h5>
-          <span class="badge bg-success" id="badgeFilteredIncome">₹0</span>
-        </div>
-        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-          <table class="table table-sm table-hover">
-            <thead class="table-light">
-              <tr><th>ID</th><th>Category</th><th>Mahina</th><th>Rakam</th><th class="no-print text-center">Action</th></tr>
-            </thead>
-            <tbody id="incomeTable"></tbody>
-          </table>
-        </div>
+    <div class="ui-card mb-3 record-panel" id="rec-expense" style="display: none;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title"><span class="ico" style="background:#fee2e2;">📤</span> Kharch Record</h2>
+        <span class="total-chip" style="background:#fee2e2; color: var(--red);" id="badgeExpenseTotal">₹0</span>
+      </div>
+      <div class="table-responsive table-scroll">
+        <table class="table table-modern">
+          <thead>
+            <tr><th>Wajah</th><th>Tareekh</th><th>Rakam</th></tr>
+          </thead>
+          <tbody id="expenseTable"></tbody>
+        </table>
       </div>
     </div>
+  </section>
 
-    <!-- Expense History -->
-    <div class="col-md-4">
-      <div class="card p-3 shadow-sm">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h5 class="mb-0">📤 Kharch Record</h5>
-          <span class="badge bg-danger" id="badgeExpenseTotal">₹0</span>
-        </div>
-        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-          <table class="table table-sm table-hover">
-            <thead class="table-light">
-              <tr><th>Wajah</th><th>Tareekh</th><th>Rakam</th></tr>
-            </thead>
-            <tbody id="expenseTable"></tbody>
-          </table>
-        </div>
+  <!-- ================= PAGE 4: MEMBERS ================= -->
+  <section class="tab-page" id="tab-members">
+    <div class="ui-card mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title"><span class="ico" style="background:#dbeafe;">👥</span> Colony Members</h2>
+        <span class="total-chip" style="background: var(--navy); color: #fff;" id="badgeMemberCount">0 Members</span>
+      </div>
+      <input type="search" id="memberSearch" class="form-control mb-3 no-print" placeholder="🔍 Naam, ID ya phone se khojein..." oninput="renderFilteredViews()">
+      <div class="table-responsive table-scroll">
+        <table class="table table-modern">
+          <thead>
+            <tr><th>ID</th><th>Naam</th><th>Phone</th><th class="no-print text-center">Action</th></tr>
+          </thead>
+          <tbody id="memberTable"></tbody>
+        </table>
       </div>
     </div>
-  </div>
-</div>
+  </section>
+
+  <p class="text-center small mt-2 mb-4" style="color: var(--muted);">© Eklavya Homes • Together for a Better Community</p>
+</main>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav class="bottom-nav no-print">
+  <button class="nav-item-btn active" data-tab="home" onclick="showTab('home')"><span class="ni">🏠</span>Home</button>
+  <button class="nav-item-btn" data-tab="entry" onclick="showTab('entry')"><span class="ni">➕</span>Entry</button>
+  <button class="nav-item-btn" data-tab="records" onclick="showTab('records')"><span class="ni">📋</span>Records</button>
+  <button class="nav-item-btn" data-tab="members" onclick="showTab('members')"><span class="ni">👥</span>Members</button>
+</nav>
 
 <!-- Modal: Paid / Unpaid / Collection / Expense List -->
 <div class="modal fade" id="memberListModal" tabindex="-1" aria-hidden="true">
@@ -400,10 +650,10 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body p-0">
-        <div class="p-2 bg-light border-bottom text-muted small" id="modalSubtitle"></div>
+        <div class="p-2 px-3 bg-light border-bottom text-muted small" id="modalSubtitle"></div>
         <div class="table-responsive">
-          <table class="table table-striped table-hover mb-0">
-            <thead class="table-light">
+          <table class="table table-modern table-striped mb-0">
+            <thead>
               <tr>
                 <th>ID</th>
                 <th>Naam / Wajah</th>
@@ -414,16 +664,12 @@
           </table>
         </div>
       </div>
-      <div class="modal-footer d-flex justify-content-between align-items-center">
+      <div class="modal-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-success btn-sm shadow-sm" onclick="shareOnWhatsApp()">
-            📲 WhatsApp Par Share Karein
-          </button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyMemberList()">
-            📋 Copy List
-          </button>
+          <button type="button" class="btn btn-success btn-sm" style="border-radius: 10px;" onclick="shareOnWhatsApp()">📲 WhatsApp</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;" onclick="copyMemberList()">📋 Copy</button>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="border-radius: 10px;" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>
@@ -433,8 +679,8 @@
 <div class="modal fade" id="editMemberModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title fw-bold">✏️ Member Detail Update Karein</h5>
+      <div class="modal-header text-white" style="background: var(--navy);">
+        <h5 class="modal-title fw-bold">✏️ Member Update Karein</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
@@ -452,7 +698,7 @@
             <label class="form-label small fw-bold">Mobile Number</label>
             <input type="tel" id="editMemberPhone" class="form-control" required>
           </div>
-          <button type="submit" class="btn btn-primary w-100">🔒 Update Member Details</button>
+          <button type="submit" class="btn btn-navy btn-app w-100">🔒 Update Member Details</button>
         </form>
       </div>
     </div>
@@ -492,7 +738,7 @@
             <label class="form-label small fw-bold">Amount (₹)</label>
             <input type="number" id="editCollectionAmount" class="form-control" required>
           </div>
-          <button type="submit" class="btn btn-success w-100">🔒 Update Amount & Save</button>
+          <button type="submit" class="btn btn-success btn-app w-100">🔒 Update Amount & Save</button>
         </form>
       </div>
     </div>
@@ -517,6 +763,56 @@
   let editMemberModalInstance;
   let editCollectionModalInstance;
   let currentModalType = 'paid';
+
+  // Indian number format: ₹1,25,000
+  function fmt(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN');
+  }
+
+  // ==========================================
+  // TAB / PAGE NAVIGATION
+  // ==========================================
+  const tabSubtitles = {
+    home: 'Colony ka poora hisaab ek jagah',
+    entry: 'Nayi entry darj karein',
+    records: 'Aamadni aur kharch ka record',
+    members: 'Sabhi colony members ki list'
+  };
+
+  function showTab(name) {
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.nav-item-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === name);
+    });
+    // Filter sirf Home aur Records par dikhega
+    document.getElementById('filterBar').style.display = (name === 'home' || name === 'records') ? 'block' : 'none';
+    document.getElementById('pageSubtitle').innerText = tabSubtitles[name] || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try { localStorage.setItem('eh_last_tab', name); } catch (e) {}
+  }
+
+  function showEntry(name) {
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('entry-' + name).classList.add('active');
+    document.querySelectorAll('[data-entry]').forEach(b => b.classList.toggle('active', b.dataset.entry === name));
+  }
+
+  function showRecord(name) {
+    document.getElementById('rec-income').style.display = name === 'income' ? 'block' : 'none';
+    document.getElementById('rec-expense').style.display = name === 'expense' ? 'block' : 'none';
+    document.querySelectorAll('[data-rec]').forEach(b => b.classList.toggle('active', b.dataset.rec === name));
+  }
+
+  // Greeting by time
+  (function setGreeting() {
+    const h = new Date().getHours();
+    let g = 'Namaste 🙏';
+    if (h < 12) g = 'Suprabhat ☀️';
+    else if (h < 17) g = 'Namaste 🙏';
+    else g = 'Shubh Sandhya 🌙';
+    document.getElementById('greetText').innerText = g;
+  })();
 
   // Hide Splash Screen automatically after 2 seconds
   window.addEventListener('load', () => {
@@ -598,7 +894,6 @@
       if (resCollections.error) throw resCollections.error;
       if (resExpenses.error) throw resExpenses.error;
 
-      // Unique member mapping & sorting by ID (Ascending Order)
       const uniqueMemMap = new Map();
       (resMembers.data || []).forEach(m => {
         const id = String(m.id || "").trim();
@@ -614,7 +909,6 @@
         return a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: 'base' });
       });
 
-      // Collections sorted by member_id ascending
       allCollections = (resCollections.data || []).map(c => ({
         id: c.id,
         member_id: String(c.member_id || "").trim(),
@@ -626,7 +920,6 @@
         return a.member_id.localeCompare(b.member_id, undefined, { numeric: true, sensitivity: 'base' });
       });
 
-      // Expenses sorted by date ascending
       allExpenses = (resExpenses.data || []).map(e => ({
         id: e.id,
         description: String(e.description || "").trim(),
@@ -725,71 +1018,90 @@
     const filteredCollections = getFilteredData();
     const { paidList, unpaidList } = getMonthStatus();
 
-    // 1. Members Table
+    // 1. Members Table (with search)
+    const q = (document.getElementById('memberSearch').value || '').trim().toLowerCase();
+    const shownMembers = allMembers.filter(m =>
+      !q || m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.phone.includes(q)
+    );
     const memTable = document.getElementById('memberTable');
-    memTable.innerHTML = '';
-    allMembers.forEach(m => {
-      memTable.innerHTML += `
+    let memHtml = '';
+    shownMembers.forEach(m => {
+      memHtml += `
         <tr>
-          <td><strong>${m.id}</strong></td>
-          <td>${m.name}</td>
-          <td>${m.phone ? `<a href="tel:${m.phone}" class="text-decoration-none">${m.phone}</a>` : '-'}</td>
-          <td class="no-print text-center">
-            <button class="btn btn-sm btn-outline-primary py-0 px-1 me-1" title="Edit Member" onclick="openEditMember('${m.id}')">✏️</button>
-            <button class="btn btn-sm btn-outline-danger py-0 px-1" title="Delete Member" onclick="deleteMember('${m.id}')">🗑️</button>
+          <td><span class="id-chip">${m.id}</span></td>
+          <td class="fw-semibold">${m.name}</td>
+          <td>${m.phone ? `<a href="tel:${m.phone}" class="text-decoration-none">📞 ${m.phone}</a>` : '-'}</td>
+          <td class="no-print text-center text-nowrap">
+            <button class="act-btn me-1" title="Edit Member" onclick="openEditMember('${m.id}')">✏️</button>
+            <button class="act-btn" title="Delete Member" onclick="deleteMember('${m.id}')">🗑️</button>
           </td>
         </tr>`;
     });
+    memTable.innerHTML = memHtml || `<tr><td colspan="4" class="text-center text-muted p-4">Koi member nahi mila.</td></tr>`;
     document.getElementById('badgeMemberCount').innerText = `${allMembers.length} Members`;
 
     // 2. Collection Table (Aamadni)
     let totalIncome = 0;
     const incTable = document.getElementById('incomeTable');
-    incTable.innerHTML = '';
+    let incHtml = '';
     filteredCollections.forEach(c => {
       totalIncome += c.amount;
-      incTable.innerHTML += `
+      incHtml += `
         <tr>
-          <td><strong>${c.member_id}</strong></td>
+          <td><span class="id-chip">${c.member_id}</span></td>
           <td><span class="badge bg-light text-dark border">${c.category}</span></td>
-          <td>${c.month}</td>
-          <td class="text-success fw-bold">₹${c.amount}</td>
-          <td class="no-print text-center">
-            <button class="btn btn-sm btn-outline-primary py-0 px-1 me-1" title="Edit Entry" onclick="openEditCollection(${c.id})">✏️</button>
-            <button class="btn btn-sm btn-outline-danger py-0 px-1" title="Delete Entry" onclick="deleteCollection(${c.id})">🗑️</button>
+          <td class="text-nowrap">${c.month}</td>
+          <td class="fw-bold text-nowrap" style="color: var(--green);">${fmt(c.amount)}</td>
+          <td class="no-print text-center text-nowrap">
+            <button class="act-btn me-1" title="Edit Entry" onclick="openEditCollection(${c.id})">✏️</button>
+            <button class="act-btn" title="Delete Entry" onclick="deleteCollection(${c.id})">🗑️</button>
           </td>
         </tr>`;
     });
-    document.getElementById('badgeFilteredIncome').innerText = `₹${totalIncome}`;
+    incTable.innerHTML = incHtml || `<tr><td colspan="5" class="text-center text-muted p-4">Is filter me koi entry nahi hai.</td></tr>`;
+    document.getElementById('badgeFilteredIncome').innerText = fmt(totalIncome);
 
     // 3. Expenses Table (Filtered by Selected Month)
     let totalExpense = 0;
     const expTable = document.getElementById('expenseTable');
-    expTable.innerHTML = '';
-    
     const filteredExpenses = allExpenses.filter(e => {
       if (!sMonth) return true;
       return e.expense_date && e.expense_date.startsWith(sMonth);
     });
-
+    let expHtml = '';
     filteredExpenses.forEach(e => {
       totalExpense += e.amount;
-      expTable.innerHTML += `
+      expHtml += `
         <tr>
-          <td>${e.description}</td>
-          <td>${e.expense_date}</td>
-          <td class="text-danger fw-bold">₹${e.amount}</td>
+          <td class="fw-semibold">${e.description}</td>
+          <td class="text-nowrap">${e.expense_date}</td>
+          <td class="fw-bold text-nowrap" style="color: var(--red);">${fmt(e.amount)}</td>
         </tr>`;
     });
-    document.getElementById('badgeExpenseTotal').innerText = `₹${totalExpense}`;
+    expTable.innerHTML = expHtml || `<tr><td colspan="3" class="text-center text-muted p-4">Is mahine koi kharch nahi hai.</td></tr>`;
+    document.getElementById('badgeExpenseTotal').innerText = fmt(totalExpense);
 
-    // 4. Update Summary Dashboard
+    // 4. Summary Dashboard
     document.getElementById('dashMembers').innerText = allMembers.length;
     document.getElementById('dashPaidCount').innerText = paidList.length;
     document.getElementById('dashUnpaidCount').innerText = unpaidList.length;
-    document.getElementById('dashIncome').innerText = `₹${totalIncome}`;
-    document.getElementById('dashExpense').innerText = `₹${totalExpense}`;
-    document.getElementById('dashBalance').innerText = `₹${totalIncome - totalExpense}`;
+    document.getElementById('dashIncome').innerText = fmt(totalIncome);
+    document.getElementById('dashExpense').innerText = fmt(totalExpense);
+    document.getElementById('dashBalance').innerText = fmt(totalIncome - totalExpense);
+
+    // Progress bar
+    const totalCount = paidList.length + unpaidList.length;
+    const pct = totalCount ? Math.round((paidList.length / totalCount) * 100) : 0;
+    document.getElementById('dashProgress').style.width = pct + '%';
+    document.getElementById('dashProgressText').innerText = `${pct}% (${paidList.length}/${totalCount})`;
+
+    // Month label on balance card
+    let monthLabel = 'Sabhi mahine';
+    if (sMonth) {
+      const [y, m] = sMonth.split('-');
+      monthLabel = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('hi-IN', { month: 'long', year: 'numeric' }) + ' ka hisaab';
+    }
+    document.getElementById('balanceMonthLabel').innerText = monthLabel;
   }
 
   // ==========================================
@@ -911,13 +1223,13 @@
         modalTableBody.innerHTML = `<tr><td colspan="3" class="text-center text-muted p-3">Is filter me koi payment record nahi hai.</td></tr>`;
       } else {
         paidList.forEach(m => {
-          const breakup = m.entries.map(e => `${e.category}: ₹${e.amount}`).join(" + ");
+          const breakup = m.entries.map(e => `${e.category}: ${fmt(e.amount)}`).join(" + ");
           modalTableBody.innerHTML += `
             <tr>
-              <td><strong>${m.id}</strong></td>
-              <td>${m.name}</td>
+              <td><span class="id-chip">${m.id}</span></td>
+              <td class="fw-semibold">${m.name}</td>
               <td>
-                <span class="badge bg-success fs-6">Total: ₹${m.paidAmount}</span>
+                <span class="badge bg-success fs-6">Total: ${fmt(m.paidAmount)}</span>
                 <div class="small text-muted mt-1">${breakup}</div>
               </td>
             </tr>`;
@@ -936,9 +1248,9 @@
           modalTableBody.innerHTML += `
             <tr>
               <td><strong class="text-danger">${m.id}</strong></td>
-              <td>${m.name}</td>
+              <td class="fw-semibold">${m.name}</td>
               <td>
-                ${m.phone ? `<a href="tel:${m.phone}" class="btn btn-sm btn-outline-primary py-0">📞 ${m.phone}</a>` : '<span class="text-muted small">No phone</span>'}
+                ${m.phone ? `<a href="tel:${m.phone}" class="btn btn-sm btn-outline-primary py-0" style="border-radius:8px;">📞 ${m.phone}</a>` : '<span class="text-muted small">No phone</span>'}
               </td>
             </tr>`;
         });
@@ -970,7 +1282,7 @@
       const total = filteredCollections.reduce((sum, c) => sum + c.amount, 0);
 
       modalHeaderBg.className = 'modal-header bg-secondary';
-      modalTitle.innerText = `💰 Selected Collection List (₹${total})`;
+      modalTitle.innerText = `💰 Selected Collection List (${fmt(total)})`;
       modalSubtitle.innerText = `Mahina: ${sMonth || 'All'} | Category: ${sCat} | Kul Entries: ${filteredCollections.length}`;
       modalDynamicCol.innerText = "Category & Rakam";
 
@@ -980,10 +1292,10 @@
         filteredCollections.forEach(c => {
           modalTableBody.innerHTML += `
             <tr>
-              <td><strong>${c.member_id}</strong></td>
-              <td>${c.name}</td>
+              <td><span class="id-chip">${c.member_id}</span></td>
+              <td class="fw-semibold">${c.name}</td>
               <td>
-                <span class="badge bg-success fs-6">₹${c.amount}</span>
+                <span class="badge bg-success fs-6">${fmt(c.amount)}</span>
                 <span class="badge bg-light text-dark border ms-1">${c.category}</span>
                 <div class="small text-muted">Mahina: ${c.month}</div>
               </td>
@@ -995,7 +1307,7 @@
       const total = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
 
       modalHeaderBg.className = 'modal-header bg-warning';
-      modalTitle.innerHTML = `<span class="text-dark">🧾 Total Kharch List (₹${total})</span>`;
+      modalTitle.innerHTML = `<span class="text-dark">🧾 Total Kharch List (${fmt(total)})</span>`;
       modalSubtitle.innerText = `Mahina: ${sMonth || 'All'} | Kul Kharch Entries: ${filteredExpenses.length}`;
       modalDynamicCol.innerText = "Tareekh & Rakam";
 
@@ -1006,9 +1318,9 @@
           modalTableBody.innerHTML += `
             <tr>
               <td><strong>#${index + 1}</strong></td>
-              <td>${e.description}</td>
+              <td class="fw-semibold">${e.description}</td>
               <td>
-                <span class="badge bg-danger fs-6">₹${e.amount}</span>
+                <span class="badge bg-danger fs-6">${fmt(e.amount)}</span>
                 <div class="small text-muted mt-1">📅 ${e.expense_date}</div>
               </td>
             </tr>`;
@@ -1038,8 +1350,8 @@
           text += `Is filter me koi payment record nahi hai.\n`;
         } else {
           paidList.forEach((m, idx) => {
-            const breakup = m.entries.map(e => `${e.category}: ₹${e.amount}`).join(", ");
-            text += `${idx + 1}. *${m.id}* - ${m.name} = *₹${m.paidAmount}* (${breakup})\n`;
+            const breakup = m.entries.map(e => `${e.category}: ${fmt(e.amount)}`).join(", ");
+            text += `${idx + 1}. *${m.id}* - ${m.name} = *${fmt(m.paidAmount)}* (${breakup})\n`;
           });
         }
         text += `------------------------------------\n🙏 Sabhi sahyogiyo ka dhanyawad!`;
@@ -1062,13 +1374,13 @@
       const total = filteredCollections.reduce((sum, c) => sum + c.amount, 0);
       text += `💰 *EKLAVYA HOMES - COLLECTION REPORT*\n`;
       text += `📅 *Mahina:* ${sMonth || 'All'} | *Category:* ${sCat}\n`;
-      text += `💵 *Kul Collection:* ₹${total}\n`;
+      text += `💵 *Kul Collection:* ${fmt(total)}\n`;
       text += `------------------------------------\n`;
       if (filteredCollections.length === 0) {
         text += `Koi collection record nahi hai.\n`;
       } else {
         filteredCollections.forEach((c, idx) => {
-          text += `${idx + 1}. *${c.member_id}* - ${c.name}: *₹${c.amount}* (${c.category})\n`;
+          text += `${idx + 1}. *${c.member_id}* - ${c.name}: *${fmt(c.amount)}* (${c.category})\n`;
         });
       }
       text += `------------------------------------`;
@@ -1077,13 +1389,13 @@
       const total = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
       text += `🧾 *EKLAVYA HOMES - KHARCH (EXPENSE) REPORT*\n`;
       text += `📅 *Mahina:* ${sMonth || 'All'}\n`;
-      text += `💸 *Kul Kharch:* ₹${total}\n`;
+      text += `💸 *Kul Kharch:* ${fmt(total)}\n`;
       text += `------------------------------------\n`;
       if (filteredExpenses.length === 0) {
         text += `Is mahine koi kharch nahi hua hai.\n`;
       } else {
         filteredExpenses.forEach((e, idx) => {
-          text += `${idx + 1}. ${e.description} (${e.expense_date}) = *₹${e.amount}*\n`;
+          text += `${idx + 1}. ${e.description} (${e.expense_date}) = *${fmt(e.amount)}*\n`;
         });
       }
       text += `------------------------------------`;
@@ -1186,6 +1498,7 @@
       alert("Error: " + error.message);
     } else {
       e.target.reset();
+      document.getElementById('expDate').valueAsDate = new Date();
       showSuccess("Kharch safaltapoorvak darj ho gaya!");
       fetchData();
     }
@@ -1197,14 +1510,20 @@
     const slider = document.getElementById('committeeSlider');
     if (slider) {
       setInterval(() => {
-        if (slider.scrollLeft + slider.clientWidth >= slider.scrollWidth) {
+        if (slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 2) {
           slider.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
-          slider.scrollBy({ left: 140, behavior: 'smooth' });
+          slider.scrollBy({ left: 144, behavior: 'smooth' });
         }
       }, 3000);
     }
   });
+
+  // Restore last opened tab
+  try {
+    const lastTab = localStorage.getItem('eh_last_tab');
+    if (lastTab && document.getElementById('tab-' + lastTab)) showTab(lastTab);
+  } catch (e) {}
 
   // Initial Load
   fetchData();
